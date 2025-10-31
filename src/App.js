@@ -1,26 +1,40 @@
 import { useState, useEffect } from "react";
-import './App.css';
-// App.js
+import "./App.css";
 import { auth, googleProvider } from "./firebase";
 import { signInWithPopup } from "firebase/auth";
-
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 function App() {
+  // Initialize AOS once (smooth scroll animation)
+  useEffect(() => {
+    AOS.init({
+      duration: 800,          
+      once: true,            
+      easing: "ease-in-out-sine",
+      offset: 80,             
+
+    
+    window.addEventListener("load", AOS.refresh);
+    return () => window.removeEventListener("load", AOS.refresh);
+  }, []);
+
+
   const placeholders = [
     "Start here with any command...",
     "Write your basic prompts...",
-    "Act as a creative writer..."
+    "Act as a creative writer...",
   ];
 
   const [placeholder, setPlaceholder] = useState("");
-  const [index, setIndex] = useState(0);     
-  const [subIndex, setSubIndex] = useState(0); 
-  const [forward, setForward] = useState(true); 
+  const [index, setIndex] = useState(0);
+  const [subIndex, setSubIndex] = useState(0);
+  const [forward, setForward] = useState(true);
   const [input, setInput] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Typing + deleting placeholder animation
+  
   useEffect(() => {
     const current = placeholders[index];
     let timeout;
@@ -49,20 +63,18 @@ function App() {
     return () => clearTimeout(timeout);
   }, [subIndex, forward, index, placeholders]);
 
-  
- 
+  // Google Sign-in handler
   const handleGoogleSignIn = async () => {
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
-    console.log("Signed in user:", result.user);
-    alert(`Welcome ${result.user.displayName}`);
-  } catch (error) {
-    console.error("Google Sign-In Error:", error);
-    alert("Sign in failed. Please try again.");
-  }
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      console.log("Signed in user:", result.user);
+      alert(`Welcome ${result.user.displayName}`);
+    } catch (error) {
+      console.error("Google Sign-In Error:", error);
+      alert("Sign in failed. Please try again.");
+    }
   };
-  
-  // Handle submission
+
   // Handle submission
   const handleSubmit = async () => {
     if (!input.trim()) return;
@@ -70,10 +82,10 @@ function App() {
     setResponse("");
 
     try {
-      const res = await fetch("http://localhost:5000/api/chat", {   // ✅ updated endpoint
+      const res = await fetch("http://localhost:5000/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: input }),   // ✅ backend expects "message", not "input"
+        body: JSON.stringify({ message: input }),
       });
 
       const data = await res.json();
@@ -86,11 +98,9 @@ function App() {
     }
   };
 
-
-
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen px-4">
-      {/* Top Navigation (Logo Left + Sign In Right) */}
+      {/* Top Navigation */}
       <div className="absolute flex items-center top-4 left-4">
         <svg xmlns="http://www.w3.org/2000/svg" fill="#19183B" className="logo-icon" viewBox="0 0 16 16">
           <path d="M8.27 8.074c0.893 0 1.419 -0.545 1.419 -1.488s-0.526 -1.482 -1.42 -1.482H6.778v2.97z"></path>
@@ -98,26 +108,24 @@ function App() {
         </svg>
       </div>
 
-      <div className="top-bar">
-  <button className="signin-btn" onClick={handleGoogleSignIn}>
-    Sign In
-  </button>
-</div>
-
-
+      <div className="top-bar" data-aos="fade-down">
+        <button className="signin-btn" onClick={handleGoogleSignIn}>
+          Sign In
+        </button>
+      </div>
 
       {/* Logo / Branding */}
-      <h1 className="mb-4 brand-title">
+      <h1 className="mb-4 brand-title" data-aos="fade-up">
         Prompto
       </h1>
 
-      {/* Subtitle / Tagline */}
-      <p className="mb-8 subtitle">
-        Turn your input to well crafted prompts.
+      {/* Subtitle */}
+      <p className="mb-8 subtitle" data-aos="fade-up" data-aos-delay="200">
+        Turn your input into well-crafted prompts.
       </p>
 
       {/* Input + Button */}
-      <div className="w-full max-w-xl mt-6">
+      <div className="w-full max-w-xl mt-6" data-aos="fade-up" data-aos-delay="400">
         <div className="flex gap-2">
           <input
             type="text"
@@ -126,17 +134,14 @@ function App() {
             className="flex-1 input-box"
             placeholder={placeholder}
           />
-          <button
-            onClick={handleSubmit}
-            className="enter-btn"
-          >
+          <button onClick={handleSubmit} className="enter-btn">
             Enter
           </button>
         </div>
       </div>
 
-      {/* Response Area */}
-      <div className="w-full max-w-xl mt-6 response-box">
+      {/* Response */}
+      <div className="w-full max-w-xl mt-6 response-box" data-aos="fade-up" data-aos-delay="600">
         {loading ? (
           <div className="typing-dots">
             <span></span><span></span><span></span>
