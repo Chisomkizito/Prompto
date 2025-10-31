@@ -12,14 +12,15 @@ function App() {
       duration: 800,          
       once: true,            
       easing: "ease-in-out-sine",
-      offset: 80,             
+      offset: 80,             // trigger offset for earlier animation start
+    });
 
-    
+    // Optional: refresh AOS on content change
     window.addEventListener("load", AOS.refresh);
     return () => window.removeEventListener("load", AOS.refresh);
   }, []);
 
-
+  // Placeholders typing effect
   const placeholders = [
     "Start here with any command...",
     "Write your basic prompts...",
@@ -34,7 +35,7 @@ function App() {
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
 
-  
+  // Typing animation logic
   useEffect(() => {
     const current = placeholders[index];
     let timeout;
